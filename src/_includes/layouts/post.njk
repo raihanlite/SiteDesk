@@ -1,0 +1,79 @@
+---
+layout: layouts/base.njk
+---
+{%- set postCats = { categories: categories, tags: tags } | postCategories %}
+<article class="post">
+  <header class="post__header">
+    {% if postCats.length %}
+    <div class="post__categories">
+      {% for catSlug in postCats %}
+        {%- set catInfo = catSlug | categoryInfo(taxonomy) %}
+        <a class="post__badge{% if loop.index > 1 %} post__badge--secondary{% endif %}" href="{{ catInfo.url }}">{{ catInfo.title }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <h1 class="post__title">{{ title }}</h1>
+    {% if subtitle %}<p class="post__subtitle">{{ subtitle }}</p>{% endif %}
+    <div class="post__meta">
+      {% if date %}<time class="post__date" datetime="{{ date | isoDate }}">{{ date | readableDate }}</time>{% endif %}
+      {% if updated and updated != date %}
+        <span class="post__dot"></span>
+        <span>Updated <time datetime="{{ updated | isoDate }}">{{ updated | readableDate }}</time></span>
+      {% endif %}
+      {% if author or site.author %}
+        <span class="post__dot"></span>
+        <span>{{ author or site.author }}</span>
+      {% endif %}
+      <span class="post__dot"></span>
+      <span>{{ content | readingTime }}</span>
+    </div>
+  </header>
+  <div class="post__content">
+    {% if image %}<img class="post__cover" src="{{ image }}" alt="{{ imageAlt or title }}">{% endif %}
+    <div class="post__content__inner">
+      {{ content | safe }}
+    </div>
+  </div>
+</article>
+{%- set related = collections.publishedPosts | relatedPosts(page.url, postCats, 3) %}
+{% if related.length %}
+<section class="articles related-articles" aria-label="Related posts">
+  <h2 class="articles__heading">Related Posts</h2>
+  <div class="articles__grid">
+  {% for item in related %}
+    {%- set itemCats = item.data | postCategories %}
+    {%- set pattern = loop.index0 % 4 %}
+    <article class="card">
+      <div class="card__image">
+        <a class="card__image-link" href="{{ item.url }}" aria-label="{{ item.data.title }}">
+        {% if item.data.image %}
+          <img src="{{ item.data.image }}" alt="{{ item.data.imageAlt or item.data.title }}" loading="lazy">
+        {% elif pattern == 0 %}
+          <div class="fallback fallback--pattern-0"><div class="fallback__circle fallback__circle--1"></div><div class="fallback__circle fallback__circle--2"></div><span class="fallback__letter">{{ item.data.title | firstLetter }}</span></div>
+        {% elif pattern == 1 %}
+          <div class="fallback fallback--pattern-1"><span class="fallback__letter">{{ item.data.title | firstLetter }}</span></div>
+        {% elif pattern == 2 %}
+          <div class="fallback fallback--pattern-2"><div class="fallback__box">{{ item.data.title | firstLetter }}</div></div>
+        {% else %}
+          <div class="fallback fallback--pattern-3"><div class="fallback__accent"></div><div class="fallback__content"><span class="fallback__letter">{{ item.data.title | firstLetter }}</span>{% if itemCats.length %}{% set primaryCat = itemCats[0] | categoryInfo(taxonomy) %}<span class="fallback__label">{{ primaryCat.title }}</span>{% endif %}</div></div>
+        {% endif %}
+        </a>
+        {% if itemCats.length %}
+          {%- set firstCat = itemCats[0] | categoryInfo(taxonomy) %}
+          <a class="card__category" href="{{ firstCat.url }}">{{ firstCat.title }}</a>
+        {% endif %}
+      </div>
+      <div class="card__body">
+        <h3 class="card__title"><a href="{{ item.url }}">{{ item.data.title }}</a></h3>
+        <p class="card__excerpt">{{ item.data.description or item.data.subtitle or (item.templateContent | excerptText(165)) }}</p>
+        <div class="card__meta">
+          <time datetime="{{ (item.data.date or item.date) | isoDate }}">{{ (item.data.date or item.date) | readableDate }}</time>
+          <span class="card__dot"></span>
+          <span>{{ item.templateContent | readingTime }}</span>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,25 @@
+---
+permalink: /feed.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ site.name | escapeXml }}</title>
+    <link>{{ "/" | absoluteUrl(site.url) | escapeXml }}</link>
+    <description>{{ (site.description or site.tagline or site.name) | escapeXml }}</description>
+    <language>{{ (site.language or "en") | escapeXml }}</language>
+    <atom:link href="{{ ((site.social and site.social.rss) or '/feed.xml') | absoluteUrl(site.url) | escapeXml }}" rel="self" type="application/rss+xml" />
+    {%- for post in collections.publishedPosts %}
+      {%- if loop.index <= 20 and not post.data.noindex %}
+    <item>
+      <title>{{ (post.data.title or post.fileSlug) | escapeXml }}</title>
+      <link>{{ post.url | absoluteUrl(site.url) | escapeXml }}</link>
+      <guid isPermaLink="true">{{ post.url | absoluteUrl(site.url) | escapeXml }}</guid>
+      <pubDate>{{ (post.data.date or post.date) | rfcDate }}</pubDate>
+      <description>{{ (post.data.description or post.data.subtitle or "") | escapeXml }}</description>
+    </item>
+      {%- endif %}
+    {%- endfor %}
+  </channel>
+</rss>

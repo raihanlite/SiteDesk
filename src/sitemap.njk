@@ -1,0 +1,17 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- if not (site.seo and site.seo.noindex) %}
+{%- for item in collections.all %}
+  {%- if item | isPublishedPage %}
+  <url>
+    <loc>{{ item.url | absoluteUrl(site.url) | escapeXml }}</loc>
+    <lastmod>{{ (item.data.updated or item.data.date or item.date) | isoDate }}</lastmod>
+  </url>
+  {%- endif %}
+{%- endfor %}
+{%- endif %}
+</urlset>

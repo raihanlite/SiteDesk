@@ -1,0 +1,144 @@
+{%- set resolvedTitle = seoTitle or title or site.name -%}
+{%- set pageDescription = description or site.description or site.tagline or "" -%}
+{%- set pageUrl = canonical or (page.url | absoluteUrl(site.url)) -%}
+{%- set socialImage = image or site.ogImage or "" -%}
+{%- set isNoindex = (site.seo and site.seo.noindex) or noindex -%}
+{%- set isPost = schemaType == "post" -%}
+<!doctype html>
+<html lang="{{ site.language or 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if resolvedTitle == site.name %}{{ site.name }}{% if site.tagline %} | {{ site.tagline }}{% endif %}{% else %}{{ resolvedTitle }} | {{ site.name }}{% endif %}</title>
+{% if pageDescription %}<meta name="description" content="{{ pageDescription }}">{% endif %}
+<meta name="robots" content="{% if isNoindex %}noindex, nofollow{% else %}index, follow{% endif %}">
+<link rel="canonical" href="{{ pageUrl }}">
+{% if site.favicon %}
+<link rel="icon" href="{{ site.favicon }}">
+<link rel="apple-touch-icon" href="{{ site.favicon }}">
+{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="{{ site.name }} RSS" href="{{ (site.social and site.social.rss) or '/feed.xml' }}">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:type" content="{% if isPost %}article{% else %}website{% endif %}">
+<meta property="og:title" content="{{ resolvedTitle }}">
+{% if pageDescription %}<meta property="og:description" content="{{ pageDescription }}">{% endif %}
+<meta property="og:url" content="{{ pageUrl }}">
+{% if socialImage %}<meta property="og:image" content="{{ socialImage | absoluteUrl(site.url) }}">{% endif %}
+<meta name="twitter:card" content="{% if socialImage %}summary_large_image{% else %}summary{% endif %}">
+{% if site.social and site.social.twitterHandle %}<meta name="twitter:site" content="{{ site.social.twitterHandle }}">{% endif %}
+<meta name="twitter:title" content="{{ resolvedTitle }}">
+{% if pageDescription %}<meta name="twitter:description" content="{{ pageDescription }}">{% endif %}
+{% if socialImage %}<meta name="twitter:image" content="{{ socialImage | absoluteUrl(site.url) }}">{% endif %}
+{% if isPost %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ (title or resolvedTitle) | jsonLd | safe }},
+  "description": {{ pageDescription | jsonLd | safe }},
+  "datePublished": {{ ((date or page.date) | isoDate) | jsonLd | safe }},
+  "dateModified": {{ ((updated or date or page.date) | isoDate) | jsonLd | safe }},
+  "author": { "@type": "Person", "name": {{ (author or site.author or site.name) | jsonLd | safe }} },
+  "publisher": { "@type": "Organization", "name": {{ site.name | jsonLd | safe }} },
+  "mainEntityOfPage": { "@type": "WebPage", "@id": {{ pageUrl | jsonLd | safe }} }{% if socialImage %},
+  "image": {{ (socialImage | absoluteUrl(site.url)) | jsonLd | safe }}{% endif %}
+}
+</script>
+{% elif page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ site.name | jsonLd | safe }},
+  "url": {{ site.url | jsonLd | safe }},
+  "description": {{ (site.description or site.tagline or "") | jsonLd | safe }}
+}
+</script>
+{% endif %}
+{% if page.url and page.url != "/" and not isNoindex %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ ("/" | absoluteUrl(site.url)) | jsonLd | safe }} },
+    {% if page.url.startsWith("/category/") %}
+    { "@type": "ListItem", "position": 2, "name": "Blog", "item": {{ ("/blog/" | absoluteUrl(site.url)) | jsonLd | safe }} },
+    { "@type": "ListItem", "position": 3, "name": {{ (title or resolvedTitle) | jsonLd | safe }}, "item": {{ pageUrl | jsonLd | safe }} }
+    {% else %}
+    { "@type": "ListItem", "position": 2, "name": {{ (title or resolvedTitle) | jsonLd | safe }}, "item": {{ pageUrl | jsonLd | safe }} }
+    {% endif %}
+  ]
+}
+</script>
+{% endif %}
+<link rel="stylesheet" href="/assets/instapaper/css/style.css">
+{% if site.codeInjection and site.codeInjection.head %}{{ site.codeInjection.head | safe }}{% endif %}
+</head>
+<body>
+<nav class="nav">
+  <div class="nav__container">
+    <a class="nav__brand" href="/">
+      {% if site.logo %}<span class="nav__logo"><img src="{{ site.logo }}" alt="{{ site.name }}"></span>{% endif %}
+      <span class="nav__title">{{ site.name }}</span>
+    </a>
+    {% if site.navigation and site.navigation.header and site.navigation.header.length %}
+    <div class="nav__links" aria-label="Header navigation">
+      {% for item in site.navigation.header %}
+        {% if item.children and item.children.length %}
+          <details class="nav-dd">
+            <summary>{{ item.label }}</summary>
+            <div class="nav-dd-menu">
+              {% for child in item.children %}<a href="{{ child.url }}">{{ child.label }}</a>{% endfor %}
+            </div>
+          </details>
+        {% else %}
+          <a class="nav__link" href="{{ item.url }}">{{ item.label }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <details class="nav-mobile">
+      <summary class="nav-mobile__toggle" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </summary>
+      <div class="nav-mobile__panel" role="navigation" aria-label="Mobile navigation">
+        {% for item in site.navigation.header %}
+          {% if item.children and item.children.length %}
+            <div class="nav-mobile__group">{{ item.label }}</div>
+            {% for child in item.children %}<a class="nav-mobile__sublink" href="{{ child.url }}">{{ child.label }}</a>{% endfor %}
+          {% else %}
+            <a class="nav-mobile__link" href="{{ item.url }}">{{ item.label }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+</nav>
+<main>
+{{ content | safe }}
+</main>
+<footer class="footer">
+  <ul class="footer__links">
+    {% if site.navigation and site.navigation.footer %}
+      {% for item in site.navigation.footer %}<li><a class="footer__link" href="{{ item.url }}">{{ item.label }}</a></li>{% endfor %}
+    {% endif %}
+    {% if site.social and site.social.twitter %}<li><a class="footer__link" href="{{ site.social.twitter }}" rel="me noopener">Twitter</a></li>{% endif %}
+    {% if site.social and site.social.github %}<li><a class="footer__link" href="{{ site.social.github }}" rel="me noopener">GitHub</a></li>{% endif %}
+    {% if site.social and site.social.youtube %}<li><a class="footer__link" href="{{ site.social.youtube }}" rel="me noopener">YouTube</a></li>{% endif %}
+    {% if site.social and site.social.instagram %}<li><a class="footer__link" href="{{ site.social.instagram }}" rel="me noopener">Instagram</a></li>{% endif %}
+    {% if site.social and site.social.linkedin %}<li><a class="footer__link" href="{{ site.social.linkedin }}" rel="me noopener">LinkedIn</a></li>{% endif %}
+    {% if site.social and site.social.rss %}<li><a class="footer__link" href="{{ site.social.rss }}">RSS</a></li>{% endif %}
+  </ul>
+  <p class="footer__copy">{{ site.footerText or ("© " + (site.name or "")) }}</p>
+</footer>
+{% if site.codeInjection and site.codeInjection.footer %}{{ site.codeInjection.footer | safe }}{% endif %}
+</body>
+</html>

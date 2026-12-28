@@ -1,0 +1,22 @@
+{
+  "format": "sitedesk-theme-v1",
+  "vendor": "sitedesk",
+  "official": true,
+  "id": "instapaper",
+  "name": "Instapaper",
+  "version": "1.0.0",
+  "description": "Warm literary reading theme inspired by the Instapaper blog with Crimson Pro headlines, Literata prose, and rounded article cards.",
+  "preview": "assets/preview.jpg",
+  "templates": [
+    { "source": "layouts/base.njk", "target": ["src", "_includes", "layouts", "base.njk"] },
+    { "source": "layouts/post.njk", "target": ["src", "_includes", "layouts", "post.njk"] },
+    { "source": "layouts/page.njk", "target": ["src", "_includes", "layouts", "page.njk"] },
+    { "source": "index.njk", "target": ["src", "index.njk"] },
+    { "source": "blog.njk", "target": ["src", "blog.njk"] },
+    { "source": "category.njk", "target": ["src", "category.njk"] },
+    { "source": "404.njk", "target": ["src", "404.njk"] }
+  ],
+  "assets": [
+    { "source": "assets/css/style.css", "target": ["src", "assets", "instapaper", "css", "style.css"] }
+  ]
+}

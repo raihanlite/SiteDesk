@@ -1,0 +1,13 @@
+---
+layout: layouts/base.njk
+permalink: /404.html
+noindex: true
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ pages.notFound.metaTitle or 'Page Not Found' }}"
+---
+<header class="hero">
+  <h1 class="hero__title">{{ pages.notFound.introTitle or "404 | Page not found" }}</h1>
+  <p class="hero__description">{{ pages.notFound.introLead or "Sorry, the page you're looking for doesn't exist or has been moved." }}</p>
+  <a class="not-found__cta" href="/">{{ pages.notFound.ctaLabel or "← Back to homepage" }}</a>
+</header>

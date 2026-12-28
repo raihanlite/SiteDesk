@@ -1,0 +1,21 @@
+{
+  "home": {
+    "metaTitle": "My Blog",
+    "introTitle": "Welcome to My Blog",
+    "introLead": "Fresh posts, practical guides and stories | straight from the editor.",
+    "metaDescription": "My Blog | a simple Eleventy blog."
+  },
+  "blog": {
+    "metaTitle": "Blog",
+    "introTitle": "Blog",
+    "introLead": "All posts, newest first.",
+    "emptyText": "No posts yet. Write your first one!",
+    "metaDescription": "All blog posts."
+  },
+  "notFound": {
+    "metaTitle": "Page Not Found",
+    "introTitle": "404 | Page not found",
+    "introLead": "Sorry, the page you're looking for doesn't exist or has been moved.",
+    "ctaLabel": "← Back to homepage"
+  }
+}

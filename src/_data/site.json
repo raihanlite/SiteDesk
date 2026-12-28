@@ -1,0 +1,59 @@
+{
+  "name": "My Blog",
+  "tagline": "Notes, stories and ideas | published with 11ty",
+  "description": "My Blog | a simple blog built with Eleventy.",
+  "url": "https://example.com",
+  "email": "",
+  "author": "",
+  "language": "en",
+  "theme": "instapaper",
+  "logo": "",
+  "favicon": "",
+  "ogImage": "",
+  "footerText": "© My Blog",
+  "navigation": {
+    "header": [
+      {
+        "label": "Home",
+        "url": "/"
+      },
+      {
+        "label": "Blog",
+        "url": "/blog/"
+      },
+      {
+        "label": "About",
+        "url": "/about/"
+      }
+    ],
+    "footer": [
+      {
+        "label": "About",
+        "url": "/about/"
+      },
+      {
+        "label": "Privacy",
+        "url": "/privacy/"
+      }
+    ]
+  },
+  "social": {
+    "twitter": "",
+    "twitterHandle": "",
+    "github": "",
+    "youtube": "",
+    "instagram": "",
+    "linkedin": "",
+    "rss": "/feed.xml"
+  },
+  "seo": {
+    "noindex": false,
+    "robotsTxt": "User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap.xml\n",
+    "adsTxt": "",
+    "redirects": []
+  },
+  "codeInjection": {
+    "head": "",
+    "footer": ""
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "getting-started",
+    "title": "Getting Started",
+    "slug": "getting-started",
+    "description": "First steps with this blog"
+  },
+  {
+    "id": "guides",
+    "title": "Guides",
+    "slug": "guides",
+    "description": "How-to articles and tutorials"
+  }
+]

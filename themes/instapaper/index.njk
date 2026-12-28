@@ -1,0 +1,109 @@
+---
+layout: layouts/base.njk
+permalink: /
+eleventyComputed:
+  title: "{{ pages.home.metaTitle or site.name }}"
+  description: "{{ pages.home.metaDescription or site.description }}"
+---
+<header class="hero">
+  <h1 class="hero__title">{{ pages.home.introTitle or site.name }}</h1>
+  {% if pages.home.introLead or site.tagline or site.description %}
+  <p class="hero__description">{{ pages.home.introLead or site.tagline or site.description }}</p>
+  {% endif %}
+</header>
+{% if collections.categoryList.length %}
+<nav class="categories" aria-label="Categories">
+  <ul class="categories__list">
+    <li><a class="categories__btn categories__btn--active" href="/blog/">All</a></li>
+    {% for cat in collections.categoryList %}
+      <li><a class="categories__btn" href="{{ cat.url }}">{{ cat.title }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% if collections.featuredPosts.length %}
+{%- set shownFeaturedUrls = [] %}
+<section class="featured" aria-label="Featured post">
+  {% for post in collections.featuredPosts %}
+    {% if loop.index <= 1 %}
+    {%- set shownFeaturedUrls = (shownFeaturedUrls.push(post.url), shownFeaturedUrls) %}
+    {%- set postCats = post.data | postCategories %}
+    <article class="featured__card">
+      <a class="featured__image-link" href="{{ post.url }}" aria-label="{{ post.data.title }}">
+        {% if post.data.image %}
+          <img src="{{ post.data.image }}" alt="{{ post.data.imageAlt or post.data.title }}">
+        {% else %}
+          <div class="fallback fallback--pattern-3">
+            <div class="fallback__accent"></div>
+            <div class="fallback__content">
+              <span class="fallback__letter">{{ post.data.title | firstLetter }}</span>
+              {% if postCats.length %}{% set primaryCat = postCats[0] | categoryInfo(taxonomy) %}<span class="fallback__label">{{ primaryCat.title }}</span>{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </a>
+      <div class="featured__content">
+        <div class="featured__meta">
+          <span class="featured__badge">Featured</span>
+          {% for catSlug in postCats %}
+            {%- set catInfo = catSlug | categoryInfo(taxonomy) %}
+            <a class="featured__category" href="{{ catInfo.url }}">{{ catInfo.title }}</a>
+          {% endfor %}
+        </div>
+        <h2 class="featured__title"><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
+        <p class="featured__excerpt">{{ post.data.description or post.data.subtitle or (post.templateContent | excerptText(220)) }}</p>
+        <div class="featured__info">
+          <time datetime="{{ (post.data.date or post.date) | isoDate }}">{{ (post.data.date or post.date) | readableDate }}</time>
+          <span class="featured__dot"></span>
+          <span>{{ post.templateContent | readingTime }}</span>
+        </div>
+      </div>
+    </article>
+    {% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+<section class="articles" aria-label="Latest posts">
+  {% if collections.publishedPosts.length %}
+  <div class="articles__grid">
+  {% for post in collections.publishedPosts %}
+    {% if not (shownFeaturedUrls and (post.url in shownFeaturedUrls)) %}
+    {%- set postCats = post.data | postCategories %}
+    {%- set pattern = loop.index0 % 4 %}
+    <article class="card">
+      <div class="card__image">
+        <a class="card__image-link" href="{{ post.url }}" aria-label="{{ post.data.title }}">
+        {% if post.data.image %}
+          <img src="{{ post.data.image }}" alt="{{ post.data.imageAlt or post.data.title }}" loading="lazy">
+        {% elif pattern == 0 %}
+          <div class="fallback fallback--pattern-0"><div class="fallback__circle fallback__circle--1"></div><div class="fallback__circle fallback__circle--2"></div><span class="fallback__letter">{{ post.data.title | firstLetter }}</span></div>
+        {% elif pattern == 1 %}
+          <div class="fallback fallback--pattern-1"><span class="fallback__letter">{{ post.data.title | firstLetter }}</span></div>
+        {% elif pattern == 2 %}
+          <div class="fallback fallback--pattern-2"><div class="fallback__box">{{ post.data.title | firstLetter }}</div></div>
+        {% else %}
+          <div class="fallback fallback--pattern-3"><div class="fallback__accent"></div><div class="fallback__content"><span class="fallback__letter">{{ post.data.title | firstLetter }}</span>{% if postCats.length %}{% set primaryCat = postCats[0] | categoryInfo(taxonomy) %}<span class="fallback__label">{{ primaryCat.title }}</span>{% endif %}</div></div>
+        {% endif %}
+        </a>
+        {% if postCats.length %}
+          {%- set firstCat = postCats[0] | categoryInfo(taxonomy) %}
+          <a class="card__category" href="{{ firstCat.url }}">{{ firstCat.title }}</a>
+        {% endif %}
+      </div>
+      <div class="card__body">
+        <h3 class="card__title"><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
+        <p class="card__excerpt">{{ post.data.description or post.data.subtitle or (post.templateContent | excerptText(180)) }}</p>
+        <div class="card__meta">
+          <time datetime="{{ (post.data.date or post.date) | isoDate }}">{{ (post.data.date or post.date) | readableDate }}</time>
+          <span class="card__dot"></span>
+          <span>{{ post.templateContent | readingTime }}</span>
+        </div>
+      </div>
+    </article>
+    {% endif %}
+  {% endfor %}
+  </div>
+  {% else %}
+  <p class="articles__empty">{{ pages.blog.emptyText or "No posts yet. Write your first one!" }}</p>
+  {% endif %}
+</section>

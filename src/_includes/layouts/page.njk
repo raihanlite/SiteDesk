@@ -1,0 +1,20 @@
+---
+layout: layouts/base.njk
+---
+<article class="post">
+  <header class="post__header">
+    <h1 class="post__title">{{ title }}</h1>
+    {% if subtitle %}<p class="post__subtitle">{{ subtitle }}</p>{% endif %}
+    {% if date %}
+    <div class="post__meta">
+      <time class="post__date" datetime="{{ date | isoDate }}">{{ date | readableDate }}</time>
+    </div>
+    {% endif %}
+  </header>
+  <div class="post__content">
+    {% if image %}<img class="post__cover" src="{{ image }}" alt="{{ imageAlt or title }}">{% endif %}
+    <div class="post__content__inner">
+      {{ content | safe }}
+    </div>
+  </div>
+</article>
