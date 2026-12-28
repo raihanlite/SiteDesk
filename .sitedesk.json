@@ -1,0 +1,13 @@
+{
+  "cms": "sitedesk-11ty",
+  "version": 1,
+  "generator": "sitedesk",
+  "siteType": "11ty",
+  "createdAt": "2026-12-29",
+  "structure": {
+    "posts": "src/posts",
+    "pages": "src/pages",
+    "data": "src/_data",
+    "images": "src/assets/images"
+  }
+}
